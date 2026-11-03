@@ -1,0 +1,16 @@
+{
+  "name": "practice1-american-style",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Práctica 1 — API REST de la carta de American Style y cliente web que la consume con fetch. G247 CUNEF.",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

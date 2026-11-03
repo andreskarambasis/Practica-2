@@ -1,0 +1,664 @@
+/* Nombres: Andrés Karambasis · Rodrigo Nistál */
+
+/* ============================================================
+   American Style — gestión de la carta
+   Misma paleta que el sitio del laboratorio 2, con estética de
+   diner americano: rótulo condensado, mantel de cuadros y
+   sombras sólidas de estilo retro.
+   ============================================================ */
+
+
+/* ------------------------------------------------------------
+   0. Tipografías
+   Los ficheros están en public/fonts, así que la página se ve
+   igual aunque no haya conexión a internet. Licencia: SIL Open
+   Font License (ver fonts/LICENSE-*.txt).
+   font-display: swap muestra el texto con la fuente del sistema
+   mientras la propia termina de cargar.
+   ------------------------------------------------------------ */
+@font-face {
+  font-family: "Anton";
+  src: url("fonts/anton-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+
+/* ------------------------------------------------------------
+   1. Variables
+   ------------------------------------------------------------ */
+:root {
+  --rojo: #c4291f;
+  --rojo-oscuro: #961e16;
+  --mostaza: #e9a81c;
+  --carbon: #1c1a19;
+  --superficie: #f4f2ef;
+  --borde: #ded9d3;
+  --texto: #262220;
+  --texto-suave: #5f5853;
+  --foco: #1f5fbf;
+
+  /* Tipografías: Anton para los rótulos, Archivo para el texto.
+     Si no cargan, se usan las del sistema. */
+  --fuente-rotulo: "Anton", Impact, "Arial Narrow", sans-serif;
+  --fuente-texto: "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  /* Sombra sólida desplazada (sin difuminar), típica del estilo retro */
+  --sombra: 6px 6px 0 var(--mostaza);
+
+  /* Franja de cuadros rojos y blancos, como un mantel de diner */
+  --cuadros: repeating-conic-gradient(var(--rojo) 0 25%, #ffffff 0 50%) 0 0 / 20px 20px;
+}
+
+
+/* ------------------------------------------------------------
+   2. Reset
+   ------------------------------------------------------------ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto);
+  background-color: #ffffff;
+}
+
+/* Ningún elemento que se oculta con hidden recibe un display propio,
+   así que basta con reforzar el comportamiento del navegador. */
+[hidden] {
+  display: none;
+}
+
+
+/* ------------------------------------------------------------
+   3. Foco visible
+   Se ve en cualquier elemento al que se llega con el teclado.
+   ------------------------------------------------------------ */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+
+/* ------------------------------------------------------------
+   4. Cabecera y navegación (Flexbox)
+   La franja de cuadros es un pseudoelemento pegado al borde
+   inferior; por eso la cabecera es position: relative y deja
+   espacio abajo con el padding.
+   ------------------------------------------------------------ */
+header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.5rem 2rem 2.25rem;
+  background-color: var(--carbon);
+  color: #ffffff;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  background: var(--cuadros);
+}
+
+header h1 {
+  margin: 0;
+  font-family: var(--fuente-rotulo);
+  font-weight: 400; /* Anton ya es muy gruesa: no se le añade negrita */
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--rojo);
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+nav a {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav a:hover {
+  border-color: var(--mostaza);
+  color: var(--mostaza);
+}
+
+nav a:focus-visible {
+  outline-color: var(--mostaza);
+}
+
+
+/* ------------------------------------------------------------
+   5. Distribución principal (Grid)
+   Formulario estrecho a la izquierda, carta ancha a la derecha.
+   ------------------------------------------------------------ */
+main {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 2fr;
+  gap: 2.5rem;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 3rem;
+}
+
+/* Un elemento de Grid no se encoge por debajo de su contenido salvo que
+   se le permita. Sin esto, la tabla ensancharía toda la página en móvil
+   en lugar de desplazarse dentro de su contenedor. */
+main > section {
+  min-width: 0;
+}
+
+section h2 {
+  margin: 0 0 1.25rem;
+  font-family: var(--fuente-rotulo);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--carbon);
+}
+
+/* Barra corta bajo cada título */
+section h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 5px;
+  margin-top: 0.4rem;
+  background-color: var(--rojo);
+}
+
+
+/* ------------------------------------------------------------
+   6. Formularios
+   ------------------------------------------------------------ */
+#formulario form {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border: 2px solid var(--carbon);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+}
+
+.campo {
+  margin: 0 0 1rem;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="search"],
+select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  background-color: #ffffff;
+  color: var(--texto);
+}
+
+input:hover,
+select:hover {
+  border-color: var(--texto-suave);
+}
+
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--carbon);
+}
+
+.campo-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.campo-check label {
+  display: inline;
+  margin: 0;
+}
+
+.campo-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--rojo);
+}
+
+.error-campo {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--rojo-oscuro);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.campo-check .error-campo {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.error-formulario {
+  margin: 0 0 1rem;
+  color: var(--rojo-oscuro);
+  font-weight: 700;
+}
+
+.acciones-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+
+/* ------------------------------------------------------------
+   7. Botones
+   Sombra sólida que se "hunde" al pulsar: el botón se desplaza
+   hacia la sombra y esta se reduce.
+   ------------------------------------------------------------ */
+button {
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--carbon);
+  border-radius: 8px;
+  background-color: var(--rojo);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--carbon);
+  transition: transform 0.1s, box-shadow 0.1s, background-color 0.1s;
+}
+
+button:hover {
+  background-color: var(--rojo-oscuro);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--carbon);
+}
+
+button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--carbon);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+  box-shadow: 3px 3px 0 var(--carbon);
+}
+
+button.secundario {
+  background-color: #ffffff;
+  color: var(--carbon);
+}
+
+button.secundario:hover {
+  background-color: var(--mostaza);
+}
+
+button.peligro {
+  background-color: #ffffff;
+  color: var(--rojo-oscuro);
+  border-color: var(--rojo);
+  box-shadow: 3px 3px 0 var(--rojo);
+}
+
+button.peligro:hover {
+  background-color: var(--rojo);
+  color: #ffffff;
+  box-shadow: 4px 4px 0 var(--rojo-oscuro);
+}
+
+button.peligro:active {
+  box-shadow: 1px 1px 0 var(--rojo-oscuro);
+}
+
+
+/* ------------------------------------------------------------
+   8. Filtros (Flexbox)
+   ------------------------------------------------------------ */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  background-color: var(--superficie);
+  border-radius: 10px;
+}
+
+.filtros .campo {
+  flex: 1 1 140px;
+  margin: 0;
+}
+
+.filtros .buscador {
+  flex-basis: 260px;
+}
+
+/* El botón se alinea con la parte de abajo de los campos. */
+.enviar-filtros {
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+}
+
+
+/* ------------------------------------------------------------
+   9. Mensajes de estado
+   ------------------------------------------------------------ */
+.estado-carga,
+.mensaje-error,
+.lista-vacia {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.estado-carga {
+  background-color: #fdf3dc;
+  border-left: 6px solid var(--mostaza);
+  color: var(--carbon);
+}
+
+.mensaje-error {
+  background-color: #fdeceb;
+  border-left: 6px solid var(--rojo);
+  color: var(--rojo-oscuro);
+}
+
+.lista-vacia {
+  padding: 2.5rem 1rem;
+  border: 2px dashed var(--texto-suave);
+  background-color: var(--superficie);
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+
+/* ------------------------------------------------------------
+   10. Tabla de la carta
+   El contenedor permite desplazar la tabla en horizontal en
+   pantallas muy estrechas en lugar de desbordar la página.
+   ------------------------------------------------------------ */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 2px solid var(--carbon);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+thead th {
+  background-color: var(--carbon);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+/* "Acciones" alineado a la derecha, como sus botones */
+thead th:last-child {
+  text-align: right;
+}
+
+/* Filas alternas y resaltado al pasar el ratón */
+tbody tr:nth-child(even) {
+  background-color: #faf8f6;
+}
+
+tbody tr:hover {
+  background-color: #fdf3dc;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Nombre en negrita y precio en rojo: lo primero que se busca */
+tbody td:first-child {
+  font-weight: 700;
+}
+
+tbody td:nth-child(2) {
+  font-weight: 700;
+  color: var(--rojo-oscuro);
+  white-space: nowrap;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+.acciones button {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+
+/* ------------------------------------------------------------
+   11. Pie
+   ------------------------------------------------------------ */
+footer {
+  position: relative;
+  padding: 2.25rem 2rem 1.5rem;
+  background-color: var(--carbon);
+  color: #c9c2bb;
+  text-align: center;
+}
+
+footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 20px;
+  background: var(--cuadros);
+}
+
+footer p {
+  margin: 0;
+}
+
+
+/* ------------------------------------------------------------
+   12. Breakpoint responsive
+   Por debajo de 768px: una sola columna (la carta primero, que es
+   lo que más se consulta), cabecera apilada y filtros en columna.
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+
+  main {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 1.75rem 1.25rem 2.5rem;
+  }
+
+  #carta {
+    order: -1;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem 1.25rem 2.25rem;
+  }
+
+  header h1 {
+    font-size: 2.25rem;
+  }
+
+  nav a {
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+
+  section h2 {
+    font-size: 1.75rem;
+  }
+
+  /* En columna, flex-basis mediría la altura: se anula para que
+     cada filtro ocupe solo lo que necesita. */
+  .filtros {
+    flex-direction: column;
+  }
+
+  .filtros .campo,
+  .filtros .buscador {
+    flex: none;
+  }
+
+  /* La tabla pasa a tarjetas: cada fila es un bloque y cada celda
+     muestra delante el nombre de su columna (atributo data-label).
+     La cabecera se oculta a la vista pero los lectores de pantalla
+     la siguen leyendo. */
+  .tabla-contenedor {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  tbody tr,
+  tbody tr:nth-child(even) {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background-color: #ffffff;
+    border: 2px solid var(--carbon);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--mostaza);
+  }
+
+  td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--texto-suave);
+  }
+
+  /* La última celda (los botones) no lleva etiqueta ni borde. */
+  td:last-child {
+    display: block;
+    padding-top: 0.85rem;
+    border-bottom: none;
+  }
+
+  td:last-child::before {
+    content: none;
+  }
+
+  .acciones {
+    justify-content: stretch;
+  }
+
+  .acciones button {
+    flex: 1;
+    padding: 0.6rem;
+  }
+
+}
+
+
+/* ------------------------------------------------------------
+   13. Movimiento reducido
+   Quien pide menos animaciones en su sistema no ve el
+   desplazamiento de los botones.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+
+  button {
+    transition: none;
+  }
+
+}
