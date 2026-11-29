@@ -1,113 +1,82 @@
-// Nombres: Andrés Karambasis · Rodrigo Nistál
+// Nombres: Andrés Karambasis y Rodrigo Nistál
 
 /*
   src/controllers/hamburguesasController.js
 
-  Cada función recibe (req, res), decide el código de estado y responde.
-  No toca el array directamente: todo pasa por ../data/store.
-  La validación vive en ../validators.
+  Cada función decide el código de estado y responde. Los datos se leen y
+  se escriben a través del modelo. La validación ya la ha hecho el
+  middleware validate, así que aquí se usan los datos de req.validated.
+
+  Son funciones async: Express 5 pasa solo al manejador de errores
+  cualquier error de una función async, sin try/catch.
 */
 
-const store = require("../data/store");
-const {
-  validateHamburguesa,
-  validateQuery,
-  CATEGORIAS,
-} = require("../validators/hamburguesaValidator");
+const { hamburguesas } = require("../models");
 
-// Convierte el :id de la URL en número. Si no es un entero positivo
-// ("abc", "1.5", "-3") devuelve null y la ruta responde 404: un id con
-// esa forma nunca puede existir.
+const ID_MAX = 2147483647; // máximo de un INT en PostgreSQL
+
 function leerId(req) {
-  return /^\d+$/.test(req.params.id) ? Number(req.params.id) : null;
+  if (!/^\d+$/.test(req.params.id)) return null;
+  const id = Number(req.params.id);
+  return id <= ID_MAX ? id : null;
 }
 
 function noEncontrada(res) {
   return res.status(404).json({ error: "Hamburguesa no encontrada." });
 }
 
-// GET /hamburguesas
-function listHamburguesas(req, res) {
-  const { errors, value } = validateQuery(req.query);
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
-  }
-  res.json(store.findAll(value));
-}
-
-// GET /hamburguesas/stats — se calcula en cada petición, no se guarda.
-function getStats(req, res) {
-  const todas = store.findAll();
-
-  const porCategoria = {};
-  for (const categoria of CATEGORIAS) {
-    porCategoria[categoria] = 0;
-  }
-
-  let sumaPrecios = 0;
-  let vegetarianas = 0;
-
-  for (const h of todas) {
-    sumaPrecios += h.precio;
-    if (h.vegetariana) vegetarianas++;
-    porCategoria[h.categoria]++;
-  }
-
-  res.json({
-    total: todas.length,
-    vegetarianas,
-    // Con la carta vacía no existe una media: se devuelve null en vez de NaN.
-    precioMedio: todas.length > 0 ? Math.round((sumaPrecios / todas.length) * 100) / 100 : null,
-    porCategoria,
-  });
-}
-
-// GET /hamburguesas/:id
-function getHamburguesa(req, res) {
+// Comprueba que existe (404) y que el usuario puede modificarla (403).
+// Devuelve la hamburguesa, o null si ya ha respondido.
+async function cargarParaModificar(req, res) {
   const id = leerId(req);
-  const hamburguesa = id === null ? null : store.findById(id);
+  const hamburguesa = id === null ? null : await hamburguesas.findById(id);
+  if (!hamburguesa) {
+    noEncontrada(res);
+    return null;
+  }
+  const esDueno = hamburguesa.propietarioId === req.user.sub;
+  if (!esDueno && req.user.role !== "admin") {
+    res.status(403).json({ error: "Solo puedes modificar tus propias hamburguesas." });
+    return null;
+  }
+  return hamburguesa;
+}
+
+async function listHamburguesas(req, res) {
+  const { page, limit } = req.validated;
+  const { total, items } = await hamburguesas.findPage(req.validated);
+  res.json({ page, limit, total, items });
+}
+
+async function getStats(req, res) {
+  res.json(await hamburguesas.stats());
+}
+
+async function getHamburguesa(req, res) {
+  const id = leerId(req);
+  const hamburguesa = id === null ? null : await hamburguesas.findById(id);
   if (!hamburguesa) return noEncontrada(res);
   res.json(hamburguesa);
 }
 
-// POST /hamburguesas — validación completa
-function createHamburguesa(req, res) {
-  const { errors, value } = validateHamburguesa(req.body, { partial: false });
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
-  }
-  const nueva = store.create(value);
+async function createHamburguesa(req, res) {
+  // El propietario sale del token, nunca del cuerpo.
+  const nueva = await hamburguesas.create(req.validated, req.user.sub);
   res.status(201).location(`/hamburguesas/${nueva.id}`).json(nueva);
 }
 
-// PUT /hamburguesas/:id — sustituye entera, validación completa
-function replaceHamburguesa(req, res) {
-  const id = leerId(req);
-  if (id === null || !store.findById(id)) return noEncontrada(res);
-
-  const { errors, value } = validateHamburguesa(req.body, { partial: false });
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
-  }
-  res.json(store.replace(id, value));
+// PUT y PATCH hacen lo mismo. La diferencia, todos los campos o solo
+// algunos, ya la ha marcado el esquema Zod de cada ruta.
+async function updateHamburguesa(req, res) {
+  const actual = await cargarParaModificar(req, res);
+  if (!actual) return;
+  res.json(await hamburguesas.update(actual.id, req.validated));
 }
 
-// PATCH /hamburguesas/:id — solo los campos recibidos, validación parcial
-function patchHamburguesa(req, res) {
-  const id = leerId(req);
-  if (id === null || !store.findById(id)) return noEncontrada(res);
-
-  const { errors, value } = validateHamburguesa(req.body, { partial: true });
-  if (errors.length > 0) {
-    return res.status(400).json({ errors });
-  }
-  res.json(store.update(id, value));
-}
-
-// DELETE /hamburguesas/:id — 204 sin cuerpo
-function deleteHamburguesa(req, res) {
-  const id = leerId(req);
-  if (id === null || !store.remove(id)) return noEncontrada(res);
+async function deleteHamburguesa(req, res) {
+  const actual = await cargarParaModificar(req, res);
+  if (!actual) return;
+  await hamburguesas.remove(actual.id);
   res.status(204).end();
 }
 
@@ -116,7 +85,6 @@ module.exports = {
   getStats,
   getHamburguesa,
   createHamburguesa,
-  replaceHamburguesa,
-  patchHamburguesa,
+  updateHamburguesa,
   deleteHamburguesa,
 };

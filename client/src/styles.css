@@ -1,53 +1,53 @@
-/* Nombres: Andrés Karambasis · Rodrigo Nistál */
+/* Nombres: Andrés Karambasis y Rodrigo Nistál */
 
-/* ============================================================
-   American Style — gestión de la carta
-   Misma paleta que el sitio del laboratorio 2, con estética de
-   diner americano: rótulo condensado, mantel de cuadros y
-   sombras sólidas de estilo retro.
-   ============================================================ */
+/*
+   American Style, gestión de la carta (cliente React)
+   Es la hoja de estilos de P1 adaptada: misma paleta y misma
+   estética de diner americano. Es el único enfoque de estilos
+   del cliente: un fichero CSS global que importa main.jsx.
+*/
 
 
-/* ------------------------------------------------------------
+/*
    0. Tipografías
-   Los ficheros están en public/fonts, así que la página se ve
+   Los ficheros están en client/public/fonts, así que la página se ve
    igual aunque no haya conexión a internet. Licencia: SIL Open
-   Font License (ver fonts/LICENSE-*.txt).
+   Font License, con sus licencias en la carpeta fonts.
    font-display: swap muestra el texto con la fuente del sistema
    mientras la propia termina de cargar.
-   ------------------------------------------------------------ */
+*/
 @font-face {
   font-family: "Anton";
-  src: url("fonts/anton-400.woff2") format("woff2");
+  src: url("/fonts/anton-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Archivo";
-  src: url("fonts/archivo-400.woff2") format("woff2");
+  src: url("/fonts/archivo-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Archivo";
-  src: url("fonts/archivo-600.woff2") format("woff2");
+  src: url("/fonts/archivo-600.woff2") format("woff2");
   font-weight: 600;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Archivo";
-  src: url("fonts/archivo-700.woff2") format("woff2");
+  src: url("/fonts/archivo-700.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 
-/* ------------------------------------------------------------
+/*
    1. Variables
-   ------------------------------------------------------------ */
+*/
 :root {
   --rojo: #c4291f;
   --rojo-oscuro: #961e16;
@@ -72,9 +72,9 @@
 }
 
 
-/* ------------------------------------------------------------
+/*
    2. Reset
-   ------------------------------------------------------------ */
+*/
 * {
   box-sizing: border-box;
 }
@@ -95,22 +95,22 @@ body {
 }
 
 
-/* ------------------------------------------------------------
+/*
    3. Foco visible
    Se ve en cualquier elemento al que se llega con el teclado.
-   ------------------------------------------------------------ */
+*/
 :focus-visible {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 
 
-/* ------------------------------------------------------------
+/*
    4. Cabecera y navegación (Flexbox)
    La franja de cuadros es un pseudoelemento pegado al borde
    inferior; por eso la cabecera es position: relative y deja
    espacio abajo con el padding.
-   ------------------------------------------------------------ */
+*/
 header {
   position: relative;
   display: flex;
@@ -168,33 +168,35 @@ nav a:hover {
   color: var(--mostaza);
 }
 
+header h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+nav button {
+  padding: 0.4rem 0.9rem;
+  box-shadow: none;
+  background-color: transparent;
+  border-color: var(--mostaza);
+}
+
 nav a:focus-visible {
   outline-color: var(--mostaza);
 }
 
 
-/* ------------------------------------------------------------
-   5. Distribución principal (Grid)
-   Formulario estrecho a la izquierda, carta ancha a la derecha.
-   ------------------------------------------------------------ */
+/*
+   5. Distribución principal
+   Una sola columna centrada: cada ruta muestra una página.
+*/
 main {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) 2fr;
-  gap: 2.5rem;
-  align-items: start;
-  max-width: 1200px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 2.5rem 2rem 3rem;
+  min-height: 60vh;
 }
 
-/* Un elemento de Grid no se encoge por debajo de su contenido salvo que
-   se le permita. Sin esto, la tabla ensancharía toda la página en móvil
-   en lugar de desplazarse dentro de su contenedor. */
-main > section {
-  min-width: 0;
-}
-
-section h2 {
+h2 {
   margin: 0 0 1.25rem;
   font-family: var(--fuente-rotulo);
   font-weight: 400;
@@ -206,7 +208,7 @@ section h2 {
 }
 
 /* Barra corta bajo cada título */
-section h2::after {
+h2::after {
   content: "";
   display: block;
   width: 56px;
@@ -216,10 +218,11 @@ section h2::after {
 }
 
 
-/* ------------------------------------------------------------
+/*
    6. Formularios
-   ------------------------------------------------------------ */
-#formulario form {
+*/
+.formulario {
+  max-width: 520px;
   background-color: #ffffff;
   padding: 1.5rem;
   border: 2px solid var(--carbon);
@@ -238,6 +241,8 @@ section h2::after {
 }
 
 input[type="text"],
+input[type="email"],
+input[type="password"],
 input[type="number"],
 input[type="search"],
 select {
@@ -305,12 +310,14 @@ select:focus-visible {
 }
 
 
-/* ------------------------------------------------------------
+/*
    7. Botones
-   Sombra sólida que se "hunde" al pulsar: el botón se desplaza
+   Sombra sólida que se hunde al pulsar: el botón se desplaza
    hacia la sombra y esta se reduce.
-   ------------------------------------------------------------ */
-button {
+*/
+button,
+.boton {
+  display: inline-block;
   padding: 0.6rem 1.2rem;
   border: 2px solid var(--carbon);
   border-radius: 8px;
@@ -318,18 +325,21 @@ button {
   color: #ffffff;
   font: inherit;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
   box-shadow: 3px 3px 0 var(--carbon);
   transition: transform 0.1s, box-shadow 0.1s, background-color 0.1s;
 }
 
-button:hover {
+button:hover,
+.boton:hover {
   background-color: var(--rojo-oscuro);
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 var(--carbon);
 }
 
-button:active {
+button:active,
+.boton:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--carbon);
 }
@@ -341,36 +351,36 @@ button:disabled {
   box-shadow: 3px 3px 0 var(--carbon);
 }
 
-button.secundario {
+.boton-secundario {
   background-color: #ffffff;
   color: var(--carbon);
 }
 
-button.secundario:hover {
+.boton-secundario:hover {
   background-color: var(--mostaza);
 }
 
-button.peligro {
+.boton-peligro {
   background-color: #ffffff;
   color: var(--rojo-oscuro);
   border-color: var(--rojo);
   box-shadow: 3px 3px 0 var(--rojo);
 }
 
-button.peligro:hover {
+.boton-peligro:hover {
   background-color: var(--rojo);
   color: #ffffff;
   box-shadow: 4px 4px 0 var(--rojo-oscuro);
 }
 
-button.peligro:active {
+.boton-peligro:active {
   box-shadow: 1px 1px 0 var(--rojo-oscuro);
 }
 
 
-/* ------------------------------------------------------------
+/*
    8. Filtros (Flexbox)
-   ------------------------------------------------------------ */
+*/
 .filtros {
   display: flex;
   flex-wrap: wrap;
@@ -398,12 +408,12 @@ button.peligro:active {
 }
 
 
-/* ------------------------------------------------------------
+/*
    9. Mensajes de estado
-   ------------------------------------------------------------ */
+*/
 .estado-carga,
-.mensaje-error,
-.lista-vacia {
+.estado-error,
+.estado-vacio {
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -416,13 +426,13 @@ button.peligro:active {
   color: var(--carbon);
 }
 
-.mensaje-error {
+.estado-error {
   background-color: #fdeceb;
   border-left: 6px solid var(--rojo);
   color: var(--rojo-oscuro);
 }
 
-.lista-vacia {
+.estado-vacio {
   padding: 2.5rem 1rem;
   border: 2px dashed var(--texto-suave);
   background-color: var(--superficie);
@@ -431,11 +441,29 @@ button.peligro:active {
 }
 
 
-/* ------------------------------------------------------------
+.estado p {
+  margin: 0;
+}
+
+.estado-error .boton {
+  margin-top: 0.75rem;
+}
+
+/* Texto que solo leen los lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/*
    10. Tabla de la carta
    El contenedor permite desplazar la tabla en horizontal en
    pantallas muy estrechas en lugar de desbordar la página.
-   ------------------------------------------------------------ */
+*/
 .tabla-contenedor {
   overflow-x: auto;
   border: 2px solid var(--carbon);
@@ -481,15 +509,31 @@ tbody tr:last-child td {
   border-bottom: none;
 }
 
+caption {
+  padding: 0.6rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
 /* Nombre en negrita y precio en rojo: lo primero que se busca */
-tbody td:first-child {
+tbody th {
   font-weight: 700;
 }
 
-tbody td:nth-child(2) {
+tbody th a {
+  color: var(--carbon);
+}
+
+tbody .columna-numero {
   font-weight: 700;
   color: var(--rojo-oscuro);
   white-space: nowrap;
+}
+
+.sin-acciones {
+  display: block;
+  text-align: right;
 }
 
 .acciones {
@@ -498,15 +542,69 @@ tbody td:nth-child(2) {
   justify-content: flex-end;
 }
 
-.acciones button {
+.acciones .boton {
   padding: 0.35rem 0.8rem;
   font-size: 0.9rem;
 }
 
 
-/* ------------------------------------------------------------
+/*
+   10b. Paginación y detalle
+*/
+.resumen-lista {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.paginacion p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.detalle {
+  max-width: 520px;
+  padding: 1.5rem;
+  border: 2px solid var(--carbon);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+}
+
+.detalle dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.detalle dt {
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.detalle dd {
+  margin: 0;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--rojo-oscuro);
+  font-weight: 700;
+}
+
+/*
    11. Pie
-   ------------------------------------------------------------ */
+*/
 footer {
   position: relative;
   padding: 2.25rem 2rem 1.5rem;
@@ -530,11 +628,11 @@ footer p {
 }
 
 
-/* ------------------------------------------------------------
+/*
    12. Breakpoint responsive
    Por debajo de 768px: una sola columna (la carta primero, que es
    lo que más se consulta), cabecera apilada y filtros en columna.
-   ------------------------------------------------------------ */
+*/
 @media (max-width: 768px) {
 
   main {
@@ -543,9 +641,6 @@ footer p {
     padding: 1.75rem 1.25rem 2.5rem;
   }
 
-  #carta {
-    order: -1;
-  }
 
   header {
     flex-direction: column;
@@ -591,6 +686,7 @@ footer p {
   table,
   tbody,
   tr,
+  th,
   td {
     display: block;
   }
@@ -613,6 +709,7 @@ footer p {
     box-shadow: 4px 4px 0 var(--mostaza);
   }
 
+  tbody th,
   td {
     display: flex;
     justify-content: space-between;
@@ -621,6 +718,7 @@ footer p {
     border-bottom: 1px solid var(--borde);
   }
 
+  tbody th::before,
   td::before {
     content: attr(data-label);
     font-weight: 600;
@@ -642,22 +740,24 @@ footer p {
     justify-content: stretch;
   }
 
-  .acciones button {
+  .acciones .boton {
     flex: 1;
+    text-align: center;
     padding: 0.6rem;
   }
 
 }
 
 
-/* ------------------------------------------------------------
+/*
    13. Movimiento reducido
    Quien pide menos animaciones en su sistema no ve el
    desplazamiento de los botones.
-   ------------------------------------------------------------ */
+*/
 @media (prefers-reduced-motion: reduce) {
 
-  button {
+  button,
+  .boton {
     transition: none;
   }
 

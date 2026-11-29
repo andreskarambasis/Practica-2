@@ -1,16 +1,22 @@
 {
-  "name": "practice1-american-style",
-  "version": "1.0.0",
+  "name": "practica2-american-style",
+  "version": "2.0.0",
   "private": true,
-  "description": "Práctica 1 — API REST de la carta de American Style y cliente web que la consume con fetch. G247 CUNEF.",
+  "description": "Práctica 2 — API REST de la carta de American Style con PostgreSQL, JWT y Zod, y cliente React. G247 CUNEF.",
   "main": "src/server.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.6"
   },
   "scripts": {
-    "start": "node --watch src/server.js"
+    "start": "node --env-file=.env --watch src/server.js",
+    "migrate": "node --env-file=.env db/migrate.js",
+    "seed": "node --env-file=.env db/seed.js"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "bcryptjs": "^3.0.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "zod": "^4.6.7"
   }
 }

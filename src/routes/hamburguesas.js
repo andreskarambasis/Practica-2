@@ -1,36 +1,33 @@
-// Nombres: Andrés Karambasis · Rodrigo Nistál
+// Nombres: Andrés Karambasis y Rodrigo Nistál
 
 /*
-  src/routes/hamburguesas.js — router ligero
+  Une cada método y ruta con sus middleware y su función del controlador.
 
-  Solo une cada verbo + ruta con su función del controlador.
-  Se monta en app.js bajo "/hamburguesas", así que aquí "/" significa
-  "/hamburguesas" y "/:id" significa "/hamburguesas/:id".
+  Las lecturas son públicas. En las escrituras va primero auth (401),
+  después validate (400) y al final el controlador (404, 403 o éxito).
 */
 
 const express = require("express");
+const { auth } = require("../middleware/auth");
+const { validate } = require("../middleware/validate");
 const {
-  listHamburguesas,
-  getStats,
-  getHamburguesa,
-  createHamburguesa,
-  replaceHamburguesa,
-  patchHamburguesa,
-  deleteHamburguesa,
-} = require("../controllers/hamburguesasController");
+  hamburguesaSchema,
+  hamburguesaPatchSchema,
+  listQuerySchema,
+} = require("../validators/schemas");
+const c = require("../controllers/hamburguesasController");
 
 const router = express.Router();
 
-router.get("/", listHamburguesas);
-router.post("/", createHamburguesa);
+router.get("/", validate(listQuerySchema, "query"), c.listHamburguesas);
+router.post("/", auth, validate(hamburguesaSchema), c.createHamburguesa);
 
-// /stats va ANTES que /:id. Express prueba las rutas en orden: si /:id
-// estuviera primero, "stats" se tomaría como un id y respondería 404.
-router.get("/stats", getStats);
+// /stats va antes que /:id para que no se lea como un id.
+router.get("/stats", c.getStats);
 
-router.get("/:id", getHamburguesa);
-router.put("/:id", replaceHamburguesa);
-router.patch("/:id", patchHamburguesa);
-router.delete("/:id", deleteHamburguesa);
+router.get("/:id", c.getHamburguesa);
+router.put("/:id", auth, validate(hamburguesaSchema), c.updateHamburguesa);
+router.patch("/:id", auth, validate(hamburguesaPatchSchema), c.updateHamburguesa);
+router.delete("/:id", auth, c.deleteHamburguesa);
 
 module.exports = router;

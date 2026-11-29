@@ -1,4 +1,4 @@
-// Nombres: Andrés Karambasis · Rodrigo Nistál
+// Nombres: Andrés Karambasis y Rodrigo Nistál
 
 // Punto de entrada: importa la aplicación y abre el puerto.
 // Todo lo demás está en app.js.
