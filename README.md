@@ -18,7 +18,7 @@ American Style es una hamburguesería de Madrid. Su recurso, como en P1, son las
 
 ### Versión anterior (P1)
 
-P1 sigue en el historial del repositorio, en el commit [`02317a6`](https://github.com/andreskarambasis/g247-practica-andreskarambasis/commit/02317a6fe4fd8be5a80e3f5ee4d883005ce8daa1). Se puede consultar con `git checkout 02317a6`, y `git checkout main` vuelve a la versión actual.
+P1 sigue en el historial del repositorio, en el commit [`02317a6`](https://github.com/andreskarambasis/Practica-2/commit/02317a6fe4fd8be5a80e3f5ee4d883005ce8daa1). Se puede consultar con `git checkout 02317a6`, y `git checkout main` vuelve a la versión actual.
 
 ---
 
